@@ -46,7 +46,12 @@ if [ -n "${FZF_DEFAULT_OPTS:-}" ]; then
         esac
         fzf_word=""
     }
-    while IFS= read -r -n1 -d '' fzf_char; do
+    if [ -n "${ZSH_VERSION:-}" ]; then
+        fzf_read_args=(-u 0 -k 1)
+    else
+        fzf_read_args=(-n 1 -d '')
+    fi
+    while IFS= read -r "${fzf_read_args[@]}" fzf_char; do
         case "$fzf_state" in
             normal)
                 case "$fzf_char" in
@@ -94,7 +99,7 @@ if [ -n "${FZF_DEFAULT_OPTS:-}" ]; then
     done <<< "$FZF_DEFAULT_OPTS"
     fzf_flush
     unset -f fzf_flush
-    unset fzf_word fzf_char fzf_skip_next fzf_state fzf_resume
+    unset fzf_read_args fzf_word fzf_char fzf_skip_next fzf_state fzf_resume
 fi
 if [ -n "$fzf_base" ]; then
     export FZF_DEFAULT_OPTS="$fzf_base
